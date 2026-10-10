@@ -1,0 +1,102 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Helpers ----------
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isWorkspaceMember(workspaceId) {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/workspaces/$(workspaceId)/members/$(request.auth.uid));
+    }
+
+    function role(workspaceId) {
+      return get(/databases/$(database)/documents/workspaces/$(workspaceId)/members/$(request.auth.uid)).data.type;
+    }
+
+    function hasRole(workspaceId, allowed) {
+      return isWorkspaceMember(workspaceId) && role(workspaceId) in allowed;
+    }
+
+    function isCreator() {
+      return resource.data.createdById == request.auth.uid;
+    }
+
+    // ---------- Users ----------
+    match /users/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow write: if signedIn() && request.auth.uid == userId;
+    }
+
+    // ---------- Workspaces ----------
+    match /workspaces/{workspaceId} {
+      allow read: if isWorkspaceMember(workspaceId);
+      allow create: if signedIn();
+      allow update, delete: if hasRole(workspaceId, ['owner', 'admin']);
+
+      match /members/{memberId} {
+        allow read: if isWorkspaceMember(workspaceId);
+        allow write: if hasRole(workspaceId, ['owner', 'admin']);
+      }
+
+      // ---------- Campaigns ----------
+      match /campaigns/{campaignId} {
+        allow read: if isWorkspaceMember(workspaceId);
+        allow create: if hasRole(workspaceId, ['owner', 'admin', 'contributor']);
+        allow update: if hasRole(workspaceId, ['owner', 'admin']) || isCreator();
+        allow delete: if hasRole(workspaceId, ['owner', 'admin']);
+      }
+
+      // ---------- Leads ----------
+      match /leads/{leadId} {
+        allow read: if isWorkspaceMember(workspaceId);
+        allow create: if hasRole(workspaceId, ['owner', 'admin', 'contributor']);
+        allow update: if hasRole(workspaceId, ['owner', 'admin']) || isCreator();
+        allow delete: if hasRole(workspaceId, ['owner', 'admin']);
+      }
+
+      // ---------- Vault ----------
+      match /vault/{vaultItemId} {
+        allow read: if isWorkspaceMember(workspaceId);
+        allow create: if hasRole(workspaceId, ['owner', 'admin', 'contributor']);
+        allow update, delete: if hasRole(workspaceId, ['owner', 'admin']);
+      }
+
+      // ---------- Brand Assets ----------
+      match /brand-assets/{assetId} {
+        allow read: if isWorkspaceMember(workspaceId);
+        allow create: if hasRole(workspaceId, ['owner', 'admin', 'contributor']);
+        allow update, delete: if hasRole(workspaceId, ['owner', 'admin']) || isCreator();
+      }
+
+      // ---------- Scheduled Posts ----------
+      match /scheduled-posts/{postId} {
+        allow read: if isWorkspaceMember(workspaceId);
+        allow create: if hasRole(workspaceId, ['owner', 'admin', 'contributor']);
+        allow update, delete: if hasRole(workspaceId, ['owner', 'admin']) || isCreator();
+      }
+
+      // ---------- Share Feedback (client approval) ----------
+      match /share-feedback/{feedbackId} {
+        allow read: if isWorkspaceMember(workspaceId);
+        allow create: if signedIn() || request.resource.data.decision in ['approved', 'request-changes'];
+      }
+    }
+
+    // ---------- Share Links (top-level, keyed by link id) ----------
+    match /share-links/{linkId} {
+      allow read: if resource.data.status == 'active';
+      allow create: if signedIn();
+      allow update, delete: if signedIn() && resource.data.createdById == request.auth.uid;
+    }
+
+    // ---------- Audit logs (server-write only) ----------
+    match /audit-logs/{entryId} {
+      allow read: if hasRole(get(/databases/$(database)/documents/audit-logs/$(entryId)).data.workspaceId, ['owner', 'admin']);
+      allow write: if false;
+    }
+  }
+}

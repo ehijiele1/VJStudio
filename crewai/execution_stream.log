@@ -1,0 +1,6 @@
+"""
+VannieJay Content Studio - Database Engineer Overlay
+Generates enterprise-ready multi-tenant database architecture
+
+Extends: database_engineer agent from crewai swarm
+Delivers: Complete Firestore schema and security rules

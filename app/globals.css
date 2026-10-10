@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+/* ============================================================
+   VANNIEJAY DESIGN SYSTEM — High-Craft Neutral Shell
+   Anti-slop: no decorative gradients, single icon family,
+   constrained typography scale, 8pt grid, tactile motion.
+   ============================================================ */
+
+@theme {
+  /* --- Surface / Neutral tokens (dark-first, monochromatic) --- */
+  --color-ink-0: #09090b;      /* canvas */
+  --color-ink-50: #131316;     /* raised surface */
+  --color-ink-100: #18181b;    /* card surface */
+  --color-ink-200: #27272a;    /* subtle border */
+  --color-ink-300: #3f3f46;    /* interactive border / hover */
+  --color-ink-400: #52525b;    /* muted */
+  --color-ink-500: #71717a;    /* secondary text */
+  --color-ink-600: #a1a1aa;    /* primary text (dim) */
+  --color-ink-700: #d4d4d8;    /* primary text */
+  --color-ink-800: #e4e4e7;    /* headings */
+  --color-ink-900: #fafafa;    /* strongest text */
+
+  /* --- Brand accent (10% rule — used sparingly) --- */
+  --color-gold-300: #fcd34d;
+  --color-gold-400: #fbbf24;
+  --color-gold-500: #f59e0b;
+  --color-gold-600: #d97706;
+
+  /* --- Functional (meaning-only) --- */
+  --color-success-500: #10b981;
+  --color-success-600: #059669;
+  --color-danger-500: #ef4444;
+  --color-danger-600: #dc2626;
+  --color-info-500: #3b82f6;
+  --color-info-600: #2563eb;
+
+  /* --- Typography --- */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* --- Motion --- */
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+
+:root {
+  --bg: var(--color-ink-0);
+  --surface: var(--color-ink-100);
+  --surface-raised: var(--color-ink-50);
+  --border: var(--color-ink-200);
+  --border-strong: var(--color-ink-300);
+  --text-primary: var(--color-ink-700);
+  --text-strong: var(--color-ink-900);
+  --text-muted: var(--color-ink-500);
+  color-scheme: dark;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: var(--color-gold-500);
+  color: var(--color-ink-0);
+}
+
+/* Thin, low-key scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-ink-300) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--color-ink-300);
+  border-radius: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ============================================================
+   Component layer
+   ============================================================ */
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-ink-200 bg-ink-100;
+  }
+
+  .surface {
+    @apply rounded-xl border border-ink-200 bg-ink-50;
+  }
+
+  .btn-press {
+    @apply transition-transform duration-150 ease-out active:scale-[0.98];
+  }
+
+  .focus-ring {
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-0;
+  }
+
+  .input-base {
+    @apply h-10 w-full rounded-lg border border-ink-200 bg-ink-50 px-3 text-sm text-ink-700 placeholder:text-ink-500 transition-colors duration-200 focus:border-ink-400 focus:outline-none focus:ring-1 focus:ring-ink-400;
+  }
+
+  .label-base {
+    @apply mb-1.5 block text-xs font-medium tracking-wide text-ink-600;
+  }
+
+  .skeleton {
+    @apply relative overflow-hidden rounded-md bg-ink-200;
+  }
+
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+    animation: shimmer 1.6s infinite;
+  }
+
+  @keyframes shimmer {
+    100% {
+      transform: translateX(100%);
+    }
+  }
+}
+
+/* ============================================================
+   Accessibility — reduced motion
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+.git
+.gitignore
+.github
+.env
+.env.*
+!*.example
+keys
+*.md
+.DS_Store
+coverage
